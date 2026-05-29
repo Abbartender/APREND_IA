@@ -768,6 +768,23 @@
     cursor: pointer;
   }
 
+  .voice-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .voice-option:hover, .voice-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+
   .modal-actions {
     display: flex;
     gap: 12px;
@@ -1063,6 +1080,21 @@
       <input type="number" id="profileAge" placeholder="Ej: 8" min="4" max="16">
     </div>
     <div class="form-group">
+      <label>Voz del asistente</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+        <div class="voice-option selected" data-voice="female" onclick="selectVoice(this)">
+          <div style="font-size:28px;margin-bottom:6px">👩</div>
+          <div style="font-weight:800;font-size:14px">Femenina</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Lourdes · cálida</div>
+        </div>
+        <div class="voice-option" data-voice="male" onclick="selectVoice(this)">
+          <div style="font-size:28px;margin-bottom:6px">👨</div>
+          <div style="font-weight:800;font-size:14px">Masculina</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Víctor · sereno</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
       <label>Tema favorito</label>
       <div class="themes-grid" id="themesGrid">
         <div class="theme-option selected" data-theme="dinos" onclick="selectTheme(this)">
@@ -1137,13 +1169,26 @@
 let profiles = JSON.parse(localStorage.getItem('aprendia_profiles') || '[]');
 let activeProfile = null;
 let selectedTheme = 'dinos';
+let selectedVoice = 'female';
 let currentTaskData = null;
 let isPlaying = false;
-let speechSynth = window.speechSynthesis;
-let currentUtterance = null;
+let currentAudio = null;
 let wordSpans = [];
 let wordIndex = 0;
 let wordInterval = null;
+
+// ElevenLabs voice IDs — Latin American Spanish, warm and clear
+const ELEVEN_VOICES = {
+  female: { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda', label: 'Femenina · cálida' },
+  male:   { id: 'bIHbv24MWmeRgasZH58o', name: 'Will',    label: 'Masculina · serena' }
+};
+// Fallback IDs if the above aren't in the account — Rachel (female) / Adam (male)
+const ELEVEN_FALLBACK = {
+  female: '21m00Tcm4TlvDq8ikWAM',
+  male:   'pNInz6obpgDQGcFmaJgB'
+};
+
+const ELEVEN_MODEL = 'eleven_flash_v2_5';
 
 const themeEmojis = {
   dinos: '🦕', space: '🚀', football: '⚽', unicorn: '🦄',
@@ -1234,6 +1279,12 @@ function hideModal() {
   document.getElementById('profileModal').classList.add('hidden');
 }
 
+function selectVoice(el) {
+  document.querySelectorAll('.voice-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedVoice = el.dataset.voice;
+}
+
 function selectTheme(el) {
   document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
   el.classList.add('selected');
@@ -1272,7 +1323,7 @@ function saveProfile() {
   if (!name) { showToast('⚠️ Escribí el nombre del niño'); return; }
   const themeLabel = getThemeLabel();
   const themeEmoji = getThemeEmoji();
-  const profile = { name, age, theme: selectedTheme, themeLabel, themeEmoji };
+  const profile = { name, age, theme: selectedTheme, themeLabel, themeEmoji, voice: selectedVoice };
   const existing = profiles.findIndex(p => p.name === name);
   if (existing >= 0) profiles[existing] = profile;
   else profiles.push(profile);
@@ -1524,35 +1575,109 @@ function updatePizarra() {
 }
 
 // ============================================================
-// AUDIO
+// AUDIO — ElevenLabs TTS
 // ============================================================
 function toggleAudio() {
   if (isPlaying) stopAudio();
   else startAudio();
 }
 
-function startAudio() {
+async function startAudio() {
   if (!currentTaskData) return;
   stopAudio();
 
-  const text = document.getElementById('bbText').textContent;
-  if (!text.trim()) return;
+  const text = document.getElementById('bbText').textContent.trim();
+  if (!text) return;
 
-  // Reset all words
-  wordSpans.forEach(s => { s.classList.remove('highlight', 'spoken'); });
+  document.getElementById('playBtn').textContent = '⏳';
+  document.getElementById('playBtn').disabled = true;
 
-  currentUtterance = new SpeechSynthesisUtterance(text);
-  currentUtterance.lang = 'es-AR';
-  currentUtterance.rate = 0.85;
-  currentUtterance.pitch = 1.1;
+  const voiceKey = activeProfile?.voice || 'female';
+  const audioBlob = await callElevenLabs(text, voiceKey);
 
-  // Try to get a good Spanish voice
-  const voices = speechSynth.getVoices();
-  const spanishVoice = voices.find(v => v.lang.startsWith('es') && v.name.toLowerCase().includes('google'))
+  document.getElementById('playBtn').disabled = false;
+
+  if (!audioBlob) {
+    // Fallback to Web Speech
+    startWebSpeech(text);
+    return;
+  }
+
+  const url = URL.createObjectURL(audioBlob);
+  currentAudio = new Audio(url);
+
+  // Word-by-word highlight driven by audio time
+  wordSpans.forEach(s => s.classList.remove('highlight', 'spoken'));
+  wordIndex = 0;
+  const totalWords = wordSpans.length;
+
+  currentAudio.addEventListener('timeupdate', () => {
+    const progress = currentAudio.currentTime / (currentAudio.duration || 1);
+    const targetWord = Math.floor(progress * totalWords);
+    if (targetWord !== wordIndex && targetWord < totalWords) {
+      if (wordIndex > 0) {
+        wordSpans[wordIndex - 1].classList.remove('highlight');
+        wordSpans[wordIndex - 1].classList.add('spoken');
+      }
+      wordSpans[targetWord].classList.add('highlight');
+      wordSpans[targetWord].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      wordIndex = targetWord;
+      document.getElementById('progressFill').style.width = (progress * 100) + '%';
+    }
+  });
+
+  currentAudio.addEventListener('ended', () => {
+    isPlaying = false;
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('progressFill').style.width = '100%';
+    wordSpans.forEach(s => s.classList.remove('highlight'));
+    URL.revokeObjectURL(url);
+  });
+
+  currentAudio.play();
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏸';
+}
+
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  isPlaying = false;
+  clearInterval(wordInterval);
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('progressFill').style.width = '0%';
+  wordSpans.forEach(s => s.classList.remove('highlight', 'spoken'));
+  wordIndex = 0;
+}
+
+// Fallback Web Speech when no ElevenLabs key
+function startWebSpeech(text) {
+  const synth = window.speechSynthesis;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'es-AR'; utt.rate = 0.85; utt.pitch = 1.0;
+  const voices = synth.getVoices();
+  const sv = voices.find(v => v.lang.startsWith('es') && v.name.toLowerCase().includes('google'))
     || voices.find(v => v.lang.startsWith('es'));
-  if (spanishVoice) currentUtterance.voice = spanishVoice;
+  if (sv) utt.voice = sv;
 
-  currentUtterance.onend = () => {
+  wordSpans.forEach(s => s.classList.remove('highlight', 'spoken'));
+  wordIndex = 0;
+  const totalWords = wordSpans.length;
+  const avgMs = (text.length / 4.5) * (1000 / 0.85) / totalWords;
+
+  wordInterval = setInterval(() => {
+    if (wordIndex > 0) { wordSpans[wordIndex-1].classList.remove('highlight'); wordSpans[wordIndex-1].classList.add('spoken'); }
+    if (wordIndex < totalWords) {
+      wordSpans[wordIndex].classList.add('highlight');
+      document.getElementById('progressFill').style.width = ((wordIndex/totalWords)*100)+'%';
+      wordIndex++;
+    } else clearInterval(wordInterval);
+  }, avgMs);
+
+  utt.onend = () => {
     isPlaying = false;
     document.getElementById('playBtn').textContent = '▶';
     document.getElementById('progressFill').style.width = '100%';
@@ -1560,39 +1685,31 @@ function startAudio() {
     clearInterval(wordInterval);
   };
 
-  speechSynth.speak(currentUtterance);
+  synth.speak(utt);
   isPlaying = true;
   document.getElementById('playBtn').textContent = '⏸';
-
-  // Word-by-word highlight simulation
-  wordIndex = 0;
-  const totalWords = wordSpans.length;
-  const avgWordMs = (text.length / 5) * (1000 / currentUtterance.rate) / totalWords;
-
-  wordInterval = setInterval(() => {
-    if (wordIndex > 0) {
-      wordSpans[wordIndex - 1].classList.remove('highlight');
-      wordSpans[wordIndex - 1].classList.add('spoken');
-    }
-    if (wordIndex < totalWords) {
-      wordSpans[wordIndex].classList.add('highlight');
-      wordSpans[wordIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      document.getElementById('progressFill').style.width = ((wordIndex / totalWords) * 100) + '%';
-      wordIndex++;
-    } else {
-      clearInterval(wordInterval);
-    }
-  }, avgWordMs);
 }
 
-function stopAudio() {
-  speechSynth.cancel();
-  isPlaying = false;
-  clearInterval(wordInterval);
-  document.getElementById('playBtn').textContent = '▶';
-  document.getElementById('progressFill').style.width = '0%';
-  wordSpans.forEach(s => { s.classList.remove('highlight', 'spoken'); });
-  wordIndex = 0;
+async function callElevenLabs(text, voiceKey) {
+  const key = window.ELEVENLABS_API_KEY || '';
+  if (!key) return null;
+  const voiceId = ELEVEN_VOICES[voiceKey]?.id || ELEVEN_VOICES.female.id;
+  try {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        model_id: ELEVEN_MODEL,
+        voice_settings: { stability: 0.55, similarity_boost: 0.80, style: 0.3, use_speaker_boost: true }
+      })
+    });
+    if (!res.ok) throw new Error('ElevenLabs error ' + res.status);
+    return await res.blob();
+  } catch (e) {
+    console.warn('ElevenLabs:', e.message);
+    return null;
+  }
 }
 
 // ============================================================
@@ -1630,25 +1747,42 @@ La actividad debe usar "${themeLabel}" como contexto creativo. Máximo 3 oracion
 }
 
 // ============================================================
-// EXPORT AUDIO
+// EXPORT AUDIO — MP3 real via ElevenLabs
 // ============================================================
-function exportAudio() {
+async function exportAudio() {
   const summary = document.getElementById('summaryText').textContent;
   if (!summary || summary === 'El resumen aparecerá aquí...') {
-    showToast('⚠️ No hay resumen para exportar');
-    return;
+    showToast('⚠️ No hay resumen para exportar'); return;
   }
 
-  // Use Web Speech API to speak and notify user
-  const utterance = new SpeechSynthesisUtterance(summary);
-  utterance.lang = 'es-AR';
-  utterance.rate = 0.85;
-  speechSynth.speak(utterance);
+  const btn = document.getElementById('exportBtn');
+  btn.textContent = '⏳ Generando...';
+  btn.disabled = true;
 
-  showToast('🎧 Reproduciendo resumen... (ElevenLabs próximamente)');
+  const voiceKey = activeProfile?.voice || 'female';
+  const blob = await callElevenLabs(summary, voiceKey);
 
-  // TODO: ElevenLabs API call when key is configured
-  // The actual MP3 export via ElevenLabs will go here
+  btn.textContent = '🎧 Exportar audio';
+  btn.disabled = false;
+
+  if (blob) {
+    // Real MP3 download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = (currentTaskData?.title || 'resumen').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+    a.href = url;
+    a.download = `aprendia_${safeName}.mp3`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ Audio descargado como MP3');
+  } else {
+    // Fallback: reproducir con Web Speech
+    const synth = window.speechSynthesis;
+    const utt = new SpeechSynthesisUtterance(summary);
+    utt.lang = 'es-AR'; utt.rate = 0.85;
+    synth.speak(utt);
+    showToast('🎧 Reproduciendo · Configurá ElevenLabs para exportar MP3');
+  }
 }
 
 // ============================================================
@@ -1710,8 +1844,15 @@ function showToast(msg) {
 // ============================================================
 // BOOT
 // ============================================================
-window.addEventListener('load', init);
-speechSynthesis.onvoiceschanged = () => {};
+window.addEventListener('load', () => {
+  // ElevenLabs API key — set via Vercel env var ELEVENLABS_API_KEY
+  // injected at build time into window.ELEVENLABS_API_KEY via vercel.json
+  // For local dev, set manually: window.ELEVENLABS_API_KEY = 'sk_...'
+  if (typeof ELEVENLABS_API_KEY !== 'undefined') {
+    window.ELEVENLABS_API_KEY = ELEVENLABS_API_KEY;
+  }
+  init();
+});
 </script>
 </body>
 </html>
