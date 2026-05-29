@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprend·IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #6C63FF;
+    --primary-light: #EEF0FF;
+    --primary-dark: #4B44CC;
+    --accent: #FF6B6B;
+    --accent-light: #FFF0F0;
+    --green: #4CAF82;
+    --green-light: #E8F8F0;
+    --amber: #FFB347;
+    --amber-light: #FFF8EE;
+    --bg: #F8F7FF;
+    --surface: #FFFFFF;
+    --text: #1A1A2E;
+    --text-muted: #6B6B8A;
+    --border: #E8E6FF;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(108,99,255,0.08);
+    --shadow-hover: 0 8px 32px rgba(108,99,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-profile:hover { background: var(--primary); color: white; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HOME SCREEN */
+  #home {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 48px;
+    color: var(--primary);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 3px dashed var(--primary);
+    border-radius: var(--radius);
+    padding: 60px 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--primary-light);
+    position: relative;
+    margin-bottom: 32px;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    background: #E8E5FF;
+    border-color: var(--primary-dark);
+    transform: scale(1.01);
+  }
+
+  .upload-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .upload-zone h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  .upload-zone p {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* PROFILES SECTION */
+  .section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .profiles-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .profile-chip:hover, .profile-chip.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .profile-chip .chip-emoji { font-size: 22px; }
+
+  .btn-add-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: transparent;
+    border: 2px dashed var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+
+  .btn-add-profile:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* RECENT TASKS */
+  .tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+
+  .task-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+
+  .task-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .badge-math { background: var(--amber-light); color: #C47A00; }
+  .badge-lang { background: var(--primary-light); color: var(--primary); }
+  .badge-sci { background: var(--green-light); color: #2E7D57; }
+
+  .task-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .task-card p { font-size: 13px; color: var(--text-muted); }
+
+  /* PROCESSING SCREEN */
+  #processing {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    text-align: center;
+  }
+
+  .processing-card {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 48px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .processing-icon {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 24px;
+    animation: bounce 1s infinite alternate;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+
+  .processing-card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+
+  .processing-card p { color: var(--text-muted); font-size: 16px; margin-bottom: 32px; }
+
+  .steps-list {
+    list-style: none;
+    text-align: left;
+  }
+
+  .steps-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+
+  .steps-list li.done { color: var(--green); }
+  .steps-list li.active { color: var(--primary); }
+
+  .step-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .step-icon.done { background: var(--green-light); }
+  .step-icon.active { background: var(--primary-light); animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* PIZARRA SCREEN */
+  #pizarra {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .pizarra-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pizarra-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { color: var(--text); border-color: var(--text); }
+
+  .pizarra-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); transform: scale(1.02); }
+
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #E05555; transform: scale(1.02); }
+
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* PIZARRA LAYOUT */
+  .pizarra-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .pizarra-layout { grid-template-columns: 1fr; }
+  }
+
+  /* BLACKBOARD */
+  .blackboard {
+    background: #1a2744;
+    border-radius: 20px;
+    padding: 40px;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(26,39,68,0.3);
+  }
+
+  .blackboard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      rgba(255,255,255,0.04) 31px,
+      rgba(255,255,255,0.04) 32px
+    );
+  }
+
+  .blackboard-frame {
+    position: absolute;
+    inset: 8px;
+    border: 3px solid rgba(139,115,76,0.4);
+    border-radius: 14px;
+    pointer-events: none;
+  }
+
+  .blackboard-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bb-subject {
+    font-family: 'Fredoka One', cursive;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .bb-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 32px;
+    color: #F0E68C;
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+
+  .bb-divider {
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    margin-bottom: 24px;
+    border-radius: 1px;
+  }
+
+  .bb-text {
+    font-size: 18px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.92);
+    font-weight: 600;
+  }
+
+  /* Word-by-word highlight */
+  .bb-text .word {
+    display: inline;
+    padding: 2px 0;
+    border-radius: 3px;
+    transition: background 0.1s;
+    cursor: default;
+  }
+
+  .bb-text .word.highlight {
+    background: rgba(108,99,255,0.5);
+    color: white;
+  }
+
+  .bb-text .word.spoken {
+    color: rgba(255,255,255,0.45);
+  }
+
+  /* AUDIO PLAYER */
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50px;
+  }
+
+  .btn-play {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn-play:hover { background: var(--primary-dark); transform: scale(1.1); }
+
+  .audio-info { flex: 1; }
+
+  .audio-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .audio-progress {
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .audio-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* SIDEBAR */
+  .sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  /* SCRIPT EDITOR */
+  .script-editor {
+    width: 100%;
+    min-height: 160px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    resize: vertical;
+    transition: border-color 0.2s;
+    background: var(--bg);
+  }
+
+  .script-editor:focus { outline: none; border-color: var(--primary); }
+
+  /* SUMMARY */
+  .summary-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    border-left: 4px solid var(--primary);
+  }
+
+  /* TASK TYPE BADGE */
+  .task-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* PROFILE MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,39,68,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.hidden { display: none; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 24px 80px rgba(26,39,68,0.2);
+  }
+
+  .modal h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    color: var(--primary);
+    margin-bottom: 24px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .theme-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .theme-option:hover, .theme-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+
+  .theme-option .theme-emoji { font-size: 26px; }
+
+  .custom-theme-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s;
+  }
+
+  .custom-theme-row.active { border-color: var(--primary); background: var(--primary-light); }
+
+  .custom-theme-row label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 0;
+  }
+
+  .custom-theme-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 0;
+  }
+
+  .custom-theme-row input:focus { outline: none; }
+
+  .custom-emoji-input {
+    width: 38px;
+    font-size: 22px;
+    text-align: center;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 2px 4px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+
+  .btn-save {
+    flex: 2;
+    padding: 12px;
+    background: var(--primary);
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    color: white;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--primary-dark); }
+
+  /* EXTRA ACTIVITY */
+  .extra-card {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: white;
+    margin-top: 16px;
+  }
+
+  .extra-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .extra-card p { font-size: 14px; opacity: 0.9; line-height: 1.6; margin-bottom: 16px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--text);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 300;
+    transform: translateY(100px);
+    transition: transform 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); }
+
+  /* THEME DECORATIONS */
+  .theme-decoration {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    font-size: 120px;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* IMAGE PREVIEW */
+  .img-preview {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    max-height: 200px;
+    object-fit: cover;
+    margin-bottom: 12px;
+  }
+
+  .tag-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Aprend<span>·</span>IA</div>
+  <div class="nav-right">
+    <button class="btn-profile" id="navProfileBtn" onclick="showModal()">
+      <div class="avatar" id="navAvatar">👤</div>
+      <span id="navName">Seleccionar niño</span>
+    </button>
+  </div>
+</nav>
+
+<!-- THEME DECORATION -->
+<div class="theme-decoration" id="themeDecoration"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ ¡Listo!</div>
+
+<!-- ===== SCREEN: HOME ===== -->
+<div class="screen active" id="screen-home">
+  <div id="home">
+    <div class="hero">
+      <h1>Tu tarea,<br><span>clara y simple.</span></h1>
+      <p>Subí la foto de la tarea y Aprend·IA la convierte en una pizarra lista para aprender.</p>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" accept="image/*" id="fileInput" onchange="handleFile(event)">
+      <span class="upload-icon">📸</span>
+      <h2>Subí la foto de la tarea</h2>
+      <p>Fotocopia del profe, hoja del compañero, o cualquier tarea manuscrita</p>
+    </div>
+
+    <!-- PERFILES -->
+    <p class="section-title">¿Para quién es la tarea?</p>
+    <div class="profiles-row" id="profilesRow">
+      <button class="btn-add-profile" onclick="showModal()">+ Agregar niño</button>
+    </div>
+
+    <!-- TAREAS RECIENTES -->
+    <p class="section-title">Tareas recientes</p>
+    <div class="tasks-grid" id="recentTasks">
+      <div class="task-card" onclick="loadDemo('math')">
+        <div class="task-card-badge badge-math">🔢 Matemática</div>
+        <h3>Comparamos números</h3>
+        <p>10 de abril · Tomás</p>
+      </div>
+      <div class="task-card" onclick="loadDemo('lang')">
+        <div class="task-card-badge badge-lang">📖 Lengua</div>
+        <h3>Sinónimos y antónimos</h3>
+        <p>12 de noviembre · Renata</p>
+      </div>
+      <div class="task-card" onclick="loadDemo('sci')">
+        <div class="task-card-badge badge-sci">🔬 Ciencias</div>
+        <h3>El agua en Argentina 1810</h3>
+        <p>20 de mayo · Tomás</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: PROCESSING ===== -->
+<div class="screen" id="screen-processing">
+  <div id="processing">
+    <div class="processing-card">
+      <span class="processing-icon">🔍</span>
+      <h2>Analizando la tarea...</h2>
+      <p>Aprend·IA está leyendo, limpiando y preparando todo para <strong id="processingFor">el niño</strong>.</p>
+      <ul class="steps-list" id="stepsList">
+        <li id="step1" class="active">
+          <div class="step-icon active">🔍</div>
+          Detectando tipo de hoja...
+        </li>
+        <li id="step2">
+          <div class="step-icon">🧹</div>
+          Limpiando imagen...
+        </li>
+        <li id="step3">
+          <div class="step-icon">📝</div>
+          Extrayendo texto y enunciado...
+        </li>
+        <li id="step4">
+          <div class="step-icon">🧠</div>
+          Generando script pedagógico...
+        </li>
+        <li id="step5">
+          <div class="step-icon">✨</div>
+          Preparando la pizarra...
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: PIZARRA ===== -->
+<div class="screen" id="screen-pizarra">
+  <div id="pizarra">
+    <div class="pizarra-header">
+      <div class="pizarra-meta">
+        <button class="btn-back" onclick="goHome()">← Volver</button>
+        <span class="task-type" id="taskTypeBadge">📚 Tarea</span>
+      </div>
+      <div class="pizarra-actions">
+        <button class="btn-action btn-secondary" onclick="printClean()">🖨️ Imprimir limpia</button>
+        <button class="btn-action btn-accent" onclick="generateExtra()">⭐ Actividad extra</button>
+        <button class="btn-action btn-green" id="exportBtn" onclick="exportAudio()">🎧 Exportar audio</button>
+      </div>
+    </div>
+
+    <div class="pizarra-layout">
+      <!-- PIZARRA PRINCIPAL -->
+      <div>
+        <div class="blackboard" id="blackboard">
+          <div class="blackboard-frame"></div>
+          <div class="blackboard-content">
+            <div class="bb-subject" id="bbSubject">Matemática</div>
+            <div class="bb-title" id="bbTitle">Comparamos números</div>
+            <div class="bb-divider"></div>
+            <div class="bb-text" id="bbText"></div>
+            <!-- AUDIO BAR -->
+            <div class="audio-bar" id="audioBar">
+              <button class="btn-play" id="playBtn" onclick="toggleAudio()">▶</button>
+              <div class="audio-info">
+                <div class="audio-label">Escuchar enunciado</div>
+                <div class="audio-progress">
+                  <div class="audio-progress-fill" id="progressFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXTRA ACTIVITY (hidden by default) -->
+        <div class="extra-card" id="extraCard" style="display:none">
+          <h3>⭐ Actividad extra para vos</h3>
+          <p id="extraText"></p>
+          <button class="btn-action" style="background:rgba(255,255,255,0.25);color:white" onclick="document.getElementById('extraCard').style.display='none'">Cerrar</button>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar-panel">
+
+        <!-- IMAGEN ORIGINAL -->
+        <div class="panel-card">
+          <div class="panel-title">📷 Imagen original</div>
+          <img class="img-preview" id="originalImg" src="" alt="Tarea original">
+          <div class="tag-row" id="detectedTags"></div>
+        </div>
+
+        <!-- SCRIPT PEDAGÓGICO -->
+        <div class="panel-card">
+          <div class="panel-title">✏️ Script pedagógico</div>
+          <textarea class="script-editor" id="scriptEditor" placeholder="El script generado aparecerá aquí para que puedas editarlo..."></textarea>
+          <button class="btn-action btn-primary" style="width:100%;justify-content:center;margin-top:10px" onclick="updatePizarra()">↻ Actualizar pizarra</button>
+        </div>
+
+        <!-- RESUMEN -->
+        <div class="panel-card">
+          <div class="panel-title">📋 Resumen del tema</div>
+          <div class="summary-text" id="summaryText">El resumen aparecerá aquí...</div>
+          <button class="btn-action btn-green" style="width:100%;justify-content:center;margin-top:12px" onclick="exportAudio()">🎧 Exportar resumen como audio</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: PERFIL ===== -->
+<div class="modal-overlay hidden" id="profileModal">
+  <div class="modal">
+    <h2>Nuevo perfil 🎨</h2>
+    <div class="form-group">
+      <label>Nombre del niño/a</label>
+      <input type="text" id="profileName" placeholder="Ej: Tomás" maxlength="20">
+    </div>
+    <div class="form-group">
+      <label>Edad</label>
+      <input type="number" id="profileAge" placeholder="Ej: 8" min="4" max="16">
+    </div>
+    <div class="form-group">
+      <label>Tema favorito</label>
+      <div class="themes-grid" id="themesGrid">
+        <div class="theme-option selected" data-theme="dinos" onclick="selectTheme(this)">
+          <span class="theme-emoji">🦕</span>Dinos
+        </div>
+        <div class="theme-option" data-theme="space" onclick="selectTheme(this)">
+          <span class="theme-emoji">🚀</span>Espacio
+        </div>
+        <div class="theme-option" data-theme="football" onclick="selectTheme(this)">
+          <span class="theme-emoji">⚽</span>Fútbol
+        </div>
+        <div class="theme-option" data-theme="unicorn" onclick="selectTheme(this)">
+          <span class="theme-emoji">🦄</span>Unicornio
+        </div>
+        <div class="theme-option" data-theme="ocean" onclick="selectTheme(this)">
+          <span class="theme-emoji">🐬</span>Mar
+        </div>
+        <div class="theme-option" data-theme="music" onclick="selectTheme(this)">
+          <span class="theme-emoji">🎵</span>Música
+        </div>
+        <div class="theme-option" data-theme="art" onclick="selectTheme(this)">
+          <span class="theme-emoji">🎨</span>Arte
+        </div>
+        <div class="theme-option" data-theme="nature" onclick="selectTheme(this)">
+          <span class="theme-emoji">🌿</span>Natura
+        </div>
+        <div class="theme-option" data-theme="cats" onclick="selectTheme(this)">
+          <span class="theme-emoji">🐱</span>Gatos
+        </div>
+        <div class="theme-option" data-theme="dogs" onclick="selectTheme(this)">
+          <span class="theme-emoji">🐶</span>Perros
+        </div>
+        <div class="theme-option" data-theme="princess" onclick="selectTheme(this)">
+          <span class="theme-emoji">👸</span>Princesas
+        </div>
+        <div class="theme-option" data-theme="superhero" onclick="selectTheme(this)">
+          <span class="theme-emoji">🦸</span>Súper héroes
+        </div>
+        <div class="theme-option" data-theme="cooking" onclick="selectTheme(this)">
+          <span class="theme-emoji">🍕</span>Cocina
+        </div>
+        <div class="theme-option" data-theme="gaming" onclick="selectTheme(this)">
+          <span class="theme-emoji">🎮</span>Videojuegos
+        </div>
+        <div class="theme-option" data-theme="horses" onclick="selectTheme(this)">
+          <span class="theme-emoji">🐴</span>Caballos
+        </div>
+        <div class="theme-option" data-theme="robots" onclick="selectTheme(this)">
+          <span class="theme-emoji">🤖</span>Robots
+        </div>
+      </div>
+
+      <!-- OPCIÓN PERSONALIZADA -->
+      <div class="custom-theme-row" id="customThemeRow" onclick="activateCustomTheme()">
+        <input type="text" id="customEmojiInput" class="custom-emoji-input" maxlength="2" placeholder="✏️" title="Poné un emoji" oninput="onCustomThemeInput()">
+        <label>Otro:</label>
+        <input type="text" id="customThemeInput" placeholder="Escribí el tema favorito del niño..." maxlength="30" oninput="onCustomThemeInput()" onfocus="activateCustomTheme()">
+      </div>
+
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="hideModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveProfile()">Guardar perfil ✨</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let profiles = JSON.parse(localStorage.getItem('aprendia_profiles') || '[]');
+let activeProfile = null;
+let selectedTheme = 'dinos';
+let currentTaskData = null;
+let isPlaying = false;
+let speechSynth = window.speechSynthesis;
+let currentUtterance = null;
+let wordSpans = [];
+let wordIndex = 0;
+let wordInterval = null;
+
+const themeEmojis = {
+  dinos: '🦕', space: '🚀', football: '⚽', unicorn: '🦄',
+  ocean: '🐬', music: '🎵', art: '🎨', nature: '🌿',
+  cats: '🐱', dogs: '🐶', princess: '👸', superhero: '🦸',
+  cooking: '🍕', gaming: '🎮', horses: '🐴', robots: '🤖'
+};
+
+// Demo data
+const demoData = {
+  math: {
+    subject: 'Matemática',
+    title: 'Comparamos números',
+    type: '🔢 Matemática',
+    typeCss: 'background:#FFF8EE;color:#C47A00',
+    text: 'Un niño caminó 3.500 y otro 4.200 pasos. ¿Cuál caminó más?\n\nResuelve los siguientes problemas:\n\n① En una semana, Sofía hizo 2.350 minutos de actividad física y Tomás hizo 2.800 minutos. ¿Quién hizo más? ¿Cuántos minutos más?\n\n② Un grupo junto 5.600 puntos en un juego y 4.400 en otro. ¿En cuál junto más? ¿Cuánto junto en total?',
+    script: 'Hoy vamos a comparar números grandes. Cuando comparamos números, miramos primero cuántas cifras tienen. El número con más cifras es siempre el más grande. Si tienen las mismas cifras, comparamos de izquierda a derecha.',
+    summary: 'Hoy aprendimos a comparar números grandes. Miramos cuántas cifras tiene cada número: el que tiene más cifras es el mayor. Si tienen la misma cantidad de cifras, comparamos de izquierda a derecha, dígito por dígito.',
+    tags: [{ text: '📋 Hoja de compañero', css: 'background:#EEF0FF;color:#4B44CC' }, { text: '🔢 Cuentas y problemas', css: 'background:#FFF8EE;color:#C47A00' }]
+  },
+  lang: {
+    subject: 'Lengua',
+    title: 'Sinónimos y Antónimos',
+    type: '📖 Lengua',
+    typeCss: 'background:#EEF0FF;color:#4B44CC',
+    text: 'Cuando dos palabras tienen el mismo significado son sinónimas.\nCuando dos palabras tienen significados contrarios son antónimas.\n\n1. Relaciona cada palabra con su sinónimo:\nbajar → descender\nocultar → esconder\nprincipio → inicio\ncamino → senda\n\n2. Marca el antónimo de cada palabra:\nprincipio → final\nalegría → tristeza\nhermosa → fea',
+    script: 'Los sinónimos son palabras con el mismo significado, como "feliz" y "contento". Los antónimos son palabras con significado opuesto, como "frío" y "caliente". Podemos encontrar sinónimos y antónimos en el diccionario.',
+    summary: 'Hoy aprendimos que los sinónimos son palabras con el mismo significado, y los antónimos son palabras con significado contrario. Practicamos con ejemplos como bajar-descender (sinónimos) y alegría-tristeza (antónimos).',
+    tags: [{ text: '📄 Fotocopia del profe', css: 'background:#E8F8F0;color:#2E7D57' }, { text: '📖 Lengua', css: 'background:#EEF0FF;color:#4B44CC' }]
+  },
+  sci: {
+    subject: 'Ciencias Sociales',
+    title: 'El agua en Argentina — 1810',
+    type: '🔬 Ciencias',
+    typeCss: 'background:#E8F8F0;color:#2E7D57',
+    text: '★ Tarea: Investigar cómo se obtenía el agua en Argentina en 1810, cómo llegaba a los hogares y cómo era utilizado ese recurso.',
+    script: 'En 1810 no había agua corriente en las casas. El agua se obtenía de ríos, pozos y aljibes. Los aguateros la llevaban en barriles por las calles. El agua era un recurso muy valioso que se cuidaba mucho porque era difícil conseguirla.',
+    summary: 'En 1810, en Argentina no había agua de canilla. El agua venía de ríos y pozos, y los aguateros la repartían en barriles. Era muy valiosa porque conseguirla era difícil. Hoy tenemos agua en nuestras casas gracias a las redes de distribución.',
+    tags: [{ text: '✍️ Hoja manuscrita', css: 'background:#FFF8EE;color:#C47A00' }, { text: '🔬 Ciencias', css: 'background:#E8F8F0;color:#2E7D57' }]
+  }
+};
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  renderProfiles();
+  if (profiles.length > 0) {
+    setActiveProfile(profiles[0]);
+  }
+}
+
+// ============================================================
+// PROFILES
+// ============================================================
+function renderProfiles() {
+  const row = document.getElementById('profilesRow');
+  row.innerHTML = '';
+  profiles.forEach((p) => {
+    const emoji = p.themeEmoji || themeEmojis[p.theme] || '👤';
+    const chip = document.createElement('div');
+    chip.className = 'profile-chip' + (activeProfile && activeProfile.name === p.name ? ' active' : '');
+    chip.innerHTML = `<span class="chip-emoji">${emoji}</span>${p.name}`;
+    chip.onclick = () => setActiveProfile(p);
+    row.appendChild(chip);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-add-profile';
+  addBtn.textContent = '+ Agregar niño';
+  addBtn.onclick = showModal;
+  row.appendChild(addBtn);
+}
+
+function setActiveProfile(p) {
+  activeProfile = p;
+  const emoji = p.themeEmoji || themeEmojis[p.theme] || '👤';
+  document.getElementById('navAvatar').textContent = emoji;
+  document.getElementById('navName').textContent = p.name;
+  document.getElementById('themeDecoration').textContent = emoji;
+  renderProfiles();
+}
+
+function showModal() {
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function hideModal() {
+  document.getElementById('profileModal').classList.add('hidden');
+}
+
+function selectTheme(el) {
+  document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTheme = el.dataset.theme;
+  // deactivate custom row
+  document.getElementById('customThemeRow').classList.remove('active');
+}
+
+function activateCustomTheme() {
+  document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('customThemeRow').classList.add('active');
+  selectedTheme = '__custom__';
+}
+
+function onCustomThemeInput() {
+  activateCustomTheme();
+}
+
+function getThemeLabel() {
+  if (selectedTheme === '__custom__') {
+    return document.getElementById('customThemeInput').value.trim() || 'otro';
+  }
+  return selectedTheme;
+}
+
+function getThemeEmoji() {
+  if (selectedTheme === '__custom__') {
+    return document.getElementById('customEmojiInput').value.trim() || '⭐';
+  }
+  return themeEmojis[selectedTheme] || '⭐';
+}
+
+function saveProfile() {
+  const name = document.getElementById('profileName').value.trim();
+  const age = document.getElementById('profileAge').value;
+  if (!name) { showToast('⚠️ Escribí el nombre del niño'); return; }
+  const themeLabel = getThemeLabel();
+  const themeEmoji = getThemeEmoji();
+  const profile = { name, age, theme: selectedTheme, themeLabel, themeEmoji };
+  const existing = profiles.findIndex(p => p.name === name);
+  if (existing >= 0) profiles[existing] = profile;
+  else profiles.push(profile);
+  localStorage.setItem('aprendia_profiles', JSON.stringify(profiles));
+  setActiveProfile(profile);
+  renderProfiles();
+  hideModal();
+  showToast(`✨ Perfil de ${name} guardado`);
+}
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+function handleFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    startProcessing(e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+// Drag and drop
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => startProcessing(ev.target.result);
+    reader.readAsDataURL(file);
+  }
+});
+
+// ============================================================
+// PROCESSING
+// ============================================================
+function startProcessing(imageData) {
+  showScreen('processing');
+  const forName = activeProfile ? activeProfile.name : 'el niño';
+  document.getElementById('processingFor').textContent = forName;
+
+  // Reset steps
+  const steps = ['step1','step2','step3','step4','step5'];
+  steps.forEach((s, i) => {
+    const el = document.getElementById(s);
+    el.className = i === 0 ? 'active' : '';
+    el.querySelector('.step-icon').className = 'step-icon' + (i === 0 ? ' active' : '');
+  });
+
+  // Animate steps
+  let currentStep = 0;
+  const stepInterval = setInterval(() => {
+    if (currentStep > 0) {
+      const prev = document.getElementById(steps[currentStep - 1]);
+      prev.className = 'done';
+      prev.querySelector('.step-icon').className = 'step-icon done';
+      prev.querySelector('.step-icon').textContent = '✓';
+    }
+    if (currentStep < steps.length) {
+      const cur = document.getElementById(steps[currentStep]);
+      cur.className = 'active';
+      cur.querySelector('.step-icon').className = 'step-icon active';
+      currentStep++;
+    } else {
+      clearInterval(stepInterval);
+      // Call Claude API
+      analyzeWithClaude(imageData);
+    }
+  }, 800);
+}
+
+async function analyzeWithClaude(imageData) {
+  try {
+    const base64 = imageData.split(',')[1];
+    const mimeType = imageData.split(';')[0].split(':')[1];
+
+    const systemPrompt = `Eres un asistente educativo para niños de escuela primaria en Argentina. 
+Analizás fotos de tareas escolares y generás contenido pedagógico adaptado.
+SIEMPRE respondés SOLO con JSON válido, sin texto adicional, sin backticks.`;
+
+    const userPrompt = `Analizá esta imagen de tarea escolar y respondé SOLO con este JSON exacto:
+{
+  "subject": "materia detectada (Matemática / Lengua / Ciencias / Inglés / Música / Otra)",
+  "title": "título o tema de la tarea",
+  "taskType": "tipo (problemas_matematicos / dictado / investigacion / comprension_lectora / ejercicios_lingua / actividad_visual / otro)",
+  "imageType": "tipo de hoja (fotocopia_oficial / cuaderno_companero / hoja_suelta / cuaderno_propio)",
+  "enunciado": "texto limpio del enunciado/consigna SOLO lo que el niño debe hacer, sin las respuestas del compañero",
+  "script": "explicación pedagógica simple del tema en 3-4 oraciones, para leer en voz alta al niño. Tono cálido y simple.",
+  "summary": "resumen muy simple de 2-3 oraciones sobre el tema aprendido, para que el niño escuche camino a la escuela.",
+  "extraActivity": "una actividad extra corta y divertida relacionada con el tema, adaptada para un niño de primaria"
+}`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{
+          role: 'user',
+          content: [{
+            type: 'image',
+            source: { type: 'base64', media_type: mimeType, data: base64 }
+          }, {
+            type: 'text',
+            text: userPrompt
+          }]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content[0].text;
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    result.imageData = imageData;
+    showPizarra(result);
+
+  } catch (err) {
+    console.error(err);
+    // Fallback demo
+    showPizarra({ ...demoData.math, imageData: document.getElementById('fileInput') });
+    showToast('⚠️ Usando modo demo');
+  }
+}
+
+// ============================================================
+// PIZARRA
+// ============================================================
+function loadDemo(type) {
+  const data = { ...demoData[type] };
+  showScreen('processing');
+  document.getElementById('processingFor').textContent = activeProfile ? activeProfile.name : 'el niño';
+  setTimeout(() => showPizarra(data), 2500);
+
+  let step = 0;
+  const steps = ['step1','step2','step3','step4','step5'];
+  steps.forEach((s, i) => {
+    const el = document.getElementById(s);
+    el.className = i === 0 ? 'active' : '';
+    el.querySelector('.step-icon').className = 'step-icon' + (i === 0 ? ' active' : '');
+    if (el.querySelector('.step-icon').textContent === '✓') el.querySelector('.step-icon').textContent = ['🔍','🧹','📝','🧠','✨'][i];
+  });
+  const iv = setInterval(() => {
+    if (step > 0) {
+      const prev = document.getElementById(steps[step-1]);
+      prev.className = 'done';
+      prev.querySelector('.step-icon').className = 'step-icon done';
+      prev.querySelector('.step-icon').textContent = '✓';
+    }
+    if (step < steps.length) {
+      const cur = document.getElementById(steps[step]);
+      cur.className = 'active';
+      cur.querySelector('.step-icon').className = 'step-icon active';
+      step++;
+    } else { clearInterval(iv); }
+  }, 450);
+}
+
+function showPizarra(data) {
+  currentTaskData = data;
+  stopAudio();
+
+  // Header
+  document.getElementById('bbSubject').textContent = data.subject || 'Tarea';
+  document.getElementById('bbTitle').textContent = data.title || 'Sin título';
+
+  // Task type badge
+  const badge = document.getElementById('taskTypeBadge');
+  badge.textContent = data.type || ('📚 ' + (data.subject || 'Tarea'));
+  badge.style.cssText = data.typeCss || 'background:#EEF0FF;color:#4B44CC';
+
+  // Text with word spans
+  const rawText = data.enunciado || data.text || '';
+  renderWordSpans(rawText);
+
+  // Script
+  document.getElementById('scriptEditor').value = data.script || '';
+
+  // Summary
+  document.getElementById('summaryText').textContent = data.summary || '';
+
+  // Image
+  if (data.imageData) {
+    document.getElementById('originalImg').src = data.imageData;
+    document.getElementById('originalImg').style.display = 'block';
+  } else {
+    document.getElementById('originalImg').style.display = 'none';
+  }
+
+  // Tags
+  const tagsEl = document.getElementById('detectedTags');
+  tagsEl.innerHTML = '';
+  if (data.tags) {
+    data.tags.forEach(t => {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = t.text;
+      tag.style.cssText = t.css;
+      tagsEl.appendChild(tag);
+    });
+  } else {
+    const tag1 = document.createElement('span');
+    tag1.className = 'tag';
+    tag1.textContent = data.imageType ? '📄 ' + data.imageType.replace(/_/g, ' ') : '📄 Foto';
+    tag1.style.cssText = 'background:#EEF0FF;color:#4B44CC';
+    tagsEl.appendChild(tag1);
+  }
+
+  showScreen('pizarra');
+}
+
+function renderWordSpans(text) {
+  const container = document.getElementById('bbText');
+  container.innerHTML = '';
+  wordSpans = [];
+
+  const paragraphs = text.split('\n');
+  paragraphs.forEach((para, pi) => {
+    if (para.trim() === '') {
+      container.appendChild(document.createElement('br'));
+      return;
+    }
+    const words = para.split(' ');
+    words.forEach((word, wi) => {
+      if (word === '') return;
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = word + ' ';
+      container.appendChild(span);
+      wordSpans.push(span);
+    });
+    if (pi < paragraphs.length - 1) {
+      container.appendChild(document.createElement('br'));
+    }
+  });
+}
+
+function updatePizarra() {
+  const newScript = document.getElementById('scriptEditor').value;
+  renderWordSpans(newScript);
+  showToast('✅ Pizarra actualizada');
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+function toggleAudio() {
+  if (isPlaying) stopAudio();
+  else startAudio();
+}
+
+function startAudio() {
+  if (!currentTaskData) return;
+  stopAudio();
+
+  const text = document.getElementById('bbText').textContent;
+  if (!text.trim()) return;
+
+  // Reset all words
+  wordSpans.forEach(s => { s.classList.remove('highlight', 'spoken'); });
+
+  currentUtterance = new SpeechSynthesisUtterance(text);
+  currentUtterance.lang = 'es-AR';
+  currentUtterance.rate = 0.85;
+  currentUtterance.pitch = 1.1;
+
+  // Try to get a good Spanish voice
+  const voices = speechSynth.getVoices();
+  const spanishVoice = voices.find(v => v.lang.startsWith('es') && v.name.toLowerCase().includes('google'))
+    || voices.find(v => v.lang.startsWith('es'));
+  if (spanishVoice) currentUtterance.voice = spanishVoice;
+
+  currentUtterance.onend = () => {
+    isPlaying = false;
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('progressFill').style.width = '100%';
+    wordSpans.forEach(s => s.classList.remove('highlight'));
+    clearInterval(wordInterval);
+  };
+
+  speechSynth.speak(currentUtterance);
+  isPlaying = true;
+  document.getElementById('playBtn').textContent = '⏸';
+
+  // Word-by-word highlight simulation
+  wordIndex = 0;
+  const totalWords = wordSpans.length;
+  const avgWordMs = (text.length / 5) * (1000 / currentUtterance.rate) / totalWords;
+
+  wordInterval = setInterval(() => {
+    if (wordIndex > 0) {
+      wordSpans[wordIndex - 1].classList.remove('highlight');
+      wordSpans[wordIndex - 1].classList.add('spoken');
+    }
+    if (wordIndex < totalWords) {
+      wordSpans[wordIndex].classList.add('highlight');
+      wordSpans[wordIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('progressFill').style.width = ((wordIndex / totalWords) * 100) + '%';
+      wordIndex++;
+    } else {
+      clearInterval(wordInterval);
+    }
+  }, avgWordMs);
+}
+
+function stopAudio() {
+  speechSynth.cancel();
+  isPlaying = false;
+  clearInterval(wordInterval);
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('progressFill').style.width = '0%';
+  wordSpans.forEach(s => { s.classList.remove('highlight', 'spoken'); });
+  wordIndex = 0;
+}
+
+// ============================================================
+// EXTRA ACTIVITY
+// ============================================================
+async function generateExtra() {
+  if (!currentTaskData) return;
+  const profile = activeProfile || { name: 'el niño', age: 8, themeLabel: 'dinos', themeEmoji: '🦕' };
+  const themeLabel = profile.themeLabel || profile.theme || 'dinos';
+  const themeEmoji = profile.themeEmoji || themeEmojis[profile.theme] || '⭐';
+
+  document.getElementById('extraText').textContent = 'Generando actividad...';
+  document.getElementById('extraCard').style.display = 'block';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        messages: [{
+          role: 'user',
+          content: `Generá UNA actividad extra corta y divertida para un niño de ${profile.age || 8} años llamado ${profile.name} que le gustan: ${themeLabel}.
+El tema de la tarea es: "${currentTaskData.title || currentTaskData.subject}".
+La actividad debe usar "${themeLabel}" como contexto creativo. Máximo 3 oraciones. Solo el texto de la actividad, sin título.`
+        }]
+      })
+    });
+    const data = await response.json();
+    document.getElementById('extraText').textContent = data.content[0].text;
+  } catch {
+    document.getElementById('extraText').textContent = `${themeEmoji} Dibujá 3 ejemplos de lo que aprendiste hoy usando tu tema favorito: ${themeLabel}. ¡Sé creativo!`;
+  }
+}
+
+// ============================================================
+// EXPORT AUDIO
+// ============================================================
+function exportAudio() {
+  const summary = document.getElementById('summaryText').textContent;
+  if (!summary || summary === 'El resumen aparecerá aquí...') {
+    showToast('⚠️ No hay resumen para exportar');
+    return;
+  }
+
+  // Use Web Speech API to speak and notify user
+  const utterance = new SpeechSynthesisUtterance(summary);
+  utterance.lang = 'es-AR';
+  utterance.rate = 0.85;
+  speechSynth.speak(utterance);
+
+  showToast('🎧 Reproduciendo resumen... (ElevenLabs próximamente)');
+
+  // TODO: ElevenLabs API call when key is configured
+  // The actual MP3 export via ElevenLabs will go here
+}
+
+// ============================================================
+// PRINT
+// ============================================================
+function printClean() {
+  const title = currentTaskData?.title || 'Tarea';
+  const subject = currentTaskData?.subject || '';
+  const text = currentTaskData?.enunciado || currentTaskData?.text || '';
+
+  const printWin = window.open('', '_blank');
+  printWin.document.write(`
+    <html><head><title>${title}</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 40px; }
+      h1 { font-size: 24px; color: #333; margin-bottom: 4px; }
+      h2 { font-size: 16px; color: #666; font-weight: normal; margin-bottom: 24px; }
+      p { font-size: 16px; line-height: 2.2; color: #333; }
+      .lines { margin-top: 40px; }
+      .line { border-bottom: 1px solid #ccc; height: 36px; margin-bottom: 0; }
+      @media print { body { padding: 20px; } }
+    </style></head>
+    <body>
+    <h1>${title}</h1>
+    <h2>${subject}</h2>
+    <p>${text.replace(/\n/g, '<br>')}</p>
+    <div class="lines">
+      ${Array(8).fill('<div class="line"></div>').join('')}
+    </div>
+    <script>window.print(); window.close();<\/script>
+    </body></html>
+  `);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  stopAudio();
+  showScreen('home');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+window.addEventListener('load', init);
+speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
